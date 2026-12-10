@@ -10,15 +10,19 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "vercel-build": "yarn db:deploy && next build",
+    "db:deploy": "tsx scripts/migrate.ts && tsx scripts/seed.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "admin:promote": "tsx scripts/promote-admin.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.15.15",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.1",
     "ethers": "^6.13.4",
-    "qrcode.react": "^4.1.0",
     "next": "16.1.3",
+    "qrcode.react": "^4.1.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "styled-components": "^6.1.18",
@@ -35,6 +39,7 @@
     "drizzle-kit": "^0.31.8",
     "eslint": "^9",
     "eslint-config-next": "16.1.3",
+    "tsx": "^4",
     "typescript": "^5"
   }
 }

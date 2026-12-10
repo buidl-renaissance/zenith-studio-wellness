@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { setSessionCookie } from '@/lib/session';
 import { getUserByPhone, hasPin, setUserPin, linkAccountAddressToUser } from '@/db/user';
 
 interface PendingUserData {
@@ -91,7 +92,7 @@ export default async function handler(
     }
 
     // Set session cookie to log them in
-    res.setHeader('Set-Cookie', `user_session=${user.id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`);
+    setSessionCookie(res, user.id, 'pin');
 
     console.log('✅ [SET PIN] PIN set and user logged in:', {
       userId: updatedUser.id,

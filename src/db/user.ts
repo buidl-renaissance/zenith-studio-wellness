@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
-import { eq, count, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import { db } from './drizzle';
 import { users, UserRole, UserStatus, USER_STATUSES } from './schema';
@@ -142,11 +142,8 @@ export async function createUserWithPhone(data: CreateUserWithPhoneData): Promis
   // Hash the PIN before storing
   const pinHash = await bcrypt.hash(data.pin, BCRYPT_ROUNDS);
   
-  // Check if this is the first user - if so, make them admin
-  const userCount = await db.select({ count: count() }).from(users);
-  const isFirstUser = userCount[0].count === 0;
-  
-  const role: UserRole = isFirstUser ? 'admin' : 'user';
+  // Admins are granted explicitly with `yarn admin:promote`, never by signup order.
+  const role: UserRole = 'user';
   
   const newUser = {
     id,
@@ -303,10 +300,7 @@ export async function getOrCreateUserByRenaissanceId(
   }
   
   // Create new user
-  const userCount = await db.select({ count: count() }).from(users);
-  const isFirstUser = userCount[0].count === 0;
-  
-  const role: UserRole = isFirstUser ? 'admin' : 'user';
+  const role: UserRole = 'user';
   const id = uuidv4();
   const now = new Date();
   

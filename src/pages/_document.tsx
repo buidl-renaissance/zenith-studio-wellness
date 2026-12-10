@@ -46,7 +46,6 @@ export default class MyDocument extends Document {
           <link rel="apple-touch-icon" href="/zenith-logo.jpg" />
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-          <link rel="preconnect" href="https://img1.wsimg.com" />
           <link
             rel="stylesheet"
             href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Noto+Sans:wght@400;500;600;700&family=Vollkorn:ital,wght@0,500;0,700;0,800;1,500&display=swap"

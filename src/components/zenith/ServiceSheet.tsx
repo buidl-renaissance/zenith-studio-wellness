@@ -186,7 +186,7 @@ export function ServiceSheet({ service, onClose }: Props) {
           </Content>
         </Scroll>
         <Footer>
-          <Book href={service.bookingUrl}>Book this experience</Book>
+          <Book href={service.bookingUrl}>{service.requestOnly ? 'Request this experience' : 'Book this experience'}</Book>
         </Footer>
       </Panel>
     </Backdrop>
