@@ -116,7 +116,7 @@ export function ExperiencesSection({ services, onOpen }: Props) {
         </Grid>
 
         <More>
-          <GhostLink href={LINKS.bookAll}>See the full booking calendar</GhostLink>
+          <GhostLink href={LINKS.inquire}>Planning a private event? Send an inquiry</GhostLink>
         </More>
       </Container>
     </Section>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
+import { safeRedirect } from '@/lib/safeRedirect';
 import Link from 'next/link';
 import styled, { keyframes } from 'styled-components';
 
@@ -214,7 +215,7 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
 
   // Get the redirect URL or default to home
-  const redirectUrl = typeof redirect === 'string' ? redirect : '/';
+  const redirectUrl = safeRedirect(redirect);
 
   // Pre-fill phone from query parameter and format it
   useEffect(() => {

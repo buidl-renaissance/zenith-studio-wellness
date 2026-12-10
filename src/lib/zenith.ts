@@ -1,11 +1,5 @@
-const SITE = 'https://zenithstudiowellness.com';
-const IMG_BASE = 'https://img1.wsimg.com/isteam/ip/62d9a5d0-2e4d-499b-a1ab-01cc9f02499a';
-
-export const wsimg = (file: string, width = 1200) => `${IMG_BASE}/${file}/:/rs=w:${width},m`;
-
 export const BUSINESS = {
   name: 'Zenith Wellness Studio',
-  domain: 'ZenithStudioWellness.com',
   tagline: "Michigan's 1st Fully Immersive Sound Baths & Rest Therapy Spa",
   heroLine: 'Unlock your highest potential, achieve your mind, body, and spirit goals.',
   phoneDisplay: '313-422-3925',
@@ -21,15 +15,11 @@ export const BUSINESS = {
 };
 
 export const LINKS = {
-  site: SITE,
-  bookAll: `${SITE}/events-%26-private-bookings`,
-  service: (slug: string) => `${SITE}/events-%26-private-bookings/ola/services/${slug}`,
-  giftCard: 'https://giftup.app/place-order/beb55cec-3f50-4238-be6f-08de2e64974c?platform=Go%20Daddy',
-  groupBookings: `${SITE}/group-bookings`,
-  houseCleansing: `${SITE}/house-cleansing`,
-  testimonials: `${SITE}/live-testimonials`,
-  shop: `${SITE}/shop`,
-  myBookings: `${SITE}/m/bookings`,
+  bookAll: '/#experiences',
+  book: (slug: string) => `/book/${slug}`,
+  inquire: '/#inquire',
+  // Zenith's existing Gift Up store; Gift Up is independent of their old website host.
+  giftCard: 'https://giftup.app/place-order/beb55cec-3f50-4238-be6f-08de2e64974c',
 };
 
 export const SOCIALS = [
@@ -51,21 +41,17 @@ export const HOURS: { day: string; hours: string }[] = [
 
 export const IMAGES = {
   logo: '/zenith-logo.jpg',
-  hero: wsimg('IMG_4117.jpeg', 1600),
-  heroAlt: wsimg('photo-15104_singular_display_fullPicture.jpeg', 1600),
-  host: wsimg('138A5177.jpeg', 1200),
-  hostAlt: wsimg('138A5170.jpeg', 1200),
-  bowls: wsimg('IMG_8021.jpeg', 1000),
-  groups: wsimg('IMG_4532.jpeg', 1200),
-  cleansing: wsimg('IMG_5603.jpeg', 900),
-  giftCard: wsimg('IMG_2559.jpeg', 900),
+  hero: '/images/brand/hero.jpg',
+  host: '/images/brand/host.jpg',
+  cleansing: '/images/brand/cleansing.jpg',
+  giftCard: '/images/brand/gift-card.jpg',
   gallery: [
-    { src: wsimg('IMG_4128.jpeg', 900), alt: 'Guests resting under a projected floral bloom' },
-    { src: wsimg('photo-15175_singular_display_fullPicture.jpeg', 900), alt: 'Kaleidoscope visuals over the sound bath room' },
-    { src: wsimg('IMG_4107.jpeg', 900), alt: 'Rainbow light washing over the studio' },
-    { src: wsimg('photo-15197_singular_display_fullPicture.jpeg', 900), alt: 'Green laser canopy during a sound journey' },
-    { src: wsimg('IMG_4125.jpeg', 900), alt: 'Forest projection immersion' },
-    { src: wsimg('138A5202.jpeg', 900), alt: 'Crystal singing bowls set for a session' },
+    { src: '/images/brand/gallery-1.jpg', alt: 'Guests resting under a projected floral bloom' },
+    { src: '/images/brand/gallery-2.jpg', alt: 'Kaleidoscope visuals over the sound bath room' },
+    { src: '/images/brand/gallery-3.jpg', alt: 'Rainbow light washing over the studio' },
+    { src: '/images/brand/gallery-4.jpg', alt: 'Green laser canopy during a sound journey' },
+    { src: '/images/brand/gallery-5.jpg', alt: 'Forest projection immersion' },
+    { src: '/images/brand/gallery-6.jpg', alt: 'Crystal singing bowls set for a session' },
   ],
 };
 

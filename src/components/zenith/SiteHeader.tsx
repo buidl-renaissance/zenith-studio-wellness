@@ -162,11 +162,11 @@ export function SiteHeader() {
 
   return (
     <>
-      <Announcement href="#events">{BUSINESS.tagline}</Announcement>
+      <Announcement href="/#events">{BUSINESS.tagline}</Announcement>
       <Bar $scrolled={scrolled}>
         <Container>
           <Row>
-            <Brand href="#top" aria-label={`${BUSINESS.name} home`}>
+            <Brand href="/#top" aria-label={`${BUSINESS.name} home`}>
               <Logo src={IMAGES.logo} alt="Zenith sun logo" width={44} height={44} />
               <Wordmark>
                 <strong>Zenith</strong>
@@ -175,7 +175,7 @@ export function SiteHeader() {
             </Brand>
             <DesktopNav aria-label="Primary">
               {NAV_ITEMS.map((item) => (
-                <a key={item.id} href={`#${item.id}`}>
+                <a key={item.id} href={`/#${item.id}`}>
                   {item.label}
                 </a>
               ))}
@@ -185,7 +185,7 @@ export function SiteHeader() {
         </Container>
         <ChipNav aria-label="Sections">
           {NAV_ITEMS.map((item) => (
-            <a key={item.id} href={`#${item.id}`}>
+            <a key={item.id} href={`/#${item.id}`}>
               {item.label}
             </a>
           ))}

@@ -2,7 +2,8 @@ import React, { useCallback, useState, useSyncExternalStore } from 'react';
 import type { GetStaticProps } from 'next';
 import Head from 'next/head';
 import styled from 'styled-components';
-import { loadServices, STUDIO_TIME_ZONE, upcomingEvents, type Service } from '@/lib/services';
+import type { Service } from '@/lib/services';
+import { STUDIO_TIME_ZONE } from '@/lib/time';
 import {
   BUSINESS,
   FEATURE_VIDEO,
@@ -21,6 +22,7 @@ import { ExperiencesSection } from '@/components/zenith/ExperiencesSection';
 import { ServiceCard } from '@/components/zenith/ServiceCard';
 import { ServiceSheet } from '@/components/zenith/ServiceSheet';
 import { ExternalLink } from '@/components/zenith/ExternalLink';
+import { InquirySection, type InquiryPreset } from '@/components/zenith/InquirySection';
 import {
   Container,
   DisplayTitle,
@@ -36,14 +38,18 @@ import {
 
 interface Props {
   services: Service[];
+  events: Service[];
 }
 
 export const getStaticProps: GetStaticProps<Props> = async () => {
-  const { services } = await loadServices();
-  return {
-    props: { services },
-    revalidate: 1800,
-  };
+  try {
+    const { loadCatalog } = await import('@/lib/loadCatalog');
+    const { services, events } = await loadCatalog();
+    return { props: { services, events }, revalidate: 60 };
+  } catch (err) {
+    console.error('[home] catalog unavailable', err);
+    return { props: { services: [], events: [] }, revalidate: 30 };
+  }
 };
 
 /* ---------- Hero ---------- */
@@ -352,6 +358,12 @@ const Note = styled.p`
   color: ${({ theme }) => theme.textMuted};
 `;
 
+const PackageCta = styled(GhostLink)`
+  margin-top: 16px;
+  min-height: 44px;
+  font-size: 0.72rem;
+`;
+
 const Themes = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -392,7 +404,9 @@ const DojoTiers = styled.div`
     grid-template-columns: 1fr 1fr;
   }
 
-  div {
+  & > div {
+    display: flex;
+    flex-direction: column;
     padding: 18px;
     border-radius: 16px;
     background: rgba(0, 0, 0, 0.3);
@@ -816,11 +830,11 @@ const noopSubscribe = () => () => {};
 const studioWeekday = () =>
   new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: STUDIO_TIME_ZONE }).format(new Date());
 
-export default function Home({ services }: Props) {
+export default function Home({ services, events }: Props) {
   const [active, setActive] = useState<Service | null>(null);
+  const [inquiry, setInquiry] = useState<InquiryPreset | null>(null);
   const today = useSyncExternalStore(noopSubscribe, studioWeekday, () => null);
   const close = useCallback(() => setActive(null), []);
-  const events = upcomingEvents(services);
 
   const description =
     "Zenith Wellness Studio — Michigan's first fully immersive sound bath & rest therapy spa, inside the Russell Industrial Center in Detroit. Book sound baths, qigong, couples experiences and private healing.";
@@ -892,8 +906,8 @@ export default function Home({ services }: Props) {
               </Rail>
             ) : (
               <EmptyNote>
-                New dates drop often — browse the weekly experiences below or check the{' '}
-                <ExternalLink href={LINKS.bookAll}>full booking calendar</ExternalLink>.
+                New dates drop often — browse the weekly experiences below or{' '}
+                <ExternalLink href={LINKS.inquire}>plan a private event</ExternalLink>.
               </EmptyNote>
             )}
           </Container>
@@ -964,6 +978,9 @@ export default function Home({ services }: Props) {
                     ))}
                   </ul>
                   <Note>{p.note}</Note>
+                  <PackageCta href={LINKS.inquire} onClick={() => setInquiry({ type: 'group', packageName: `${p.tier} ${p.title} · ${p.prices[0]}` })}>
+                    Inquire about {p.tier}
+                  </PackageCta>
                 </Package>
               ))}
             </Packages>
@@ -992,19 +1009,23 @@ export default function Home({ services }: Props) {
                     <strong>{t.price}</strong>
                     <b>{t.name}</b>
                     <p>{t.detail}</p>
+                    <PackageCta href={LINKS.inquire} onClick={() => setInquiry({ type: 'party', packageName: `${t.name} · ${t.price}` })}>
+                      Request a date
+                    </PackageCta>
                   </div>
                 ))}
               </DojoTiers>
             </DojoCard>
 
             <CtaRow>
-              <PrimaryLink href={BUSINESS.phoneHref}>Call to plan your event</PrimaryLink>
-              <GhostLink href={`mailto:${BUSINESS.email}?subject=Private%20group%20booking`}>Email us</GhostLink>
-              <GhostLink href={LINKS.groupBookings}>Full package details</GhostLink>
+              <PrimaryLink href={LINKS.inquire} onClick={() => setInquiry({ type: 'group' })}>
+                Plan your event
+              </PrimaryLink>
+              <GhostLink href={BUSINESS.phoneHref}>Call {BUSINESS.phoneDisplay}</GhostLink>
             </CtaRow>
 
             <Extras>
-              <Extra href={LINKS.houseCleansing}>
+              <Extra href={LINKS.inquire} onClick={() => setInquiry({ type: 'house_cleansing' })}>
                 <img src={IMAGES.cleansing} alt="" loading="lazy" />
                 <div>
                   <h3>Sacred Space Reset: Clear &amp; Protect</h3>
@@ -1012,7 +1033,7 @@ export default function Home({ services }: Props) {
                     Intentional home energy cleansing with sage, healing instruments and shamanic tools. Starting at
                     $150.
                   </p>
-                  <span>House cleansing →</span>
+                  <span>Request a cleansing →</span>
                 </div>
               </Extra>
               <Extra href={LINKS.giftCard}>
@@ -1026,6 +1047,8 @@ export default function Home({ services }: Props) {
             </Extras>
           </Container>
         </Section>
+
+        <InquirySection preset={inquiry} />
 
         <Section id="about">
           <Container>
@@ -1080,9 +1103,6 @@ export default function Home({ services }: Props) {
                 </VideoCard>
               ))}
             </VideoGrid>
-            <CtaRow>
-              <GhostLink href={LINKS.testimonials}>More testimonials</GhostLink>
-            </CtaRow>
           </Container>
         </Section>
 
@@ -1108,7 +1128,6 @@ export default function Home({ services }: Props) {
                   <ExternalLink href={BUSINESS.mapsUrl}>📍 Get directions</ExternalLink>
                   <ExternalLink href={BUSINESS.phoneHref}>📞 {BUSINESS.phoneDisplay}</ExternalLink>
                   <ExternalLink href={`mailto:${BUSINESS.email}`}>✉️ {BUSINESS.email}</ExternalLink>
-                  <ExternalLink href={LINKS.myBookings}>🗓️ Manage my bookings</ExternalLink>
                 </ContactList>
               </InfoCard>
               <InfoCard>
@@ -1145,7 +1164,7 @@ export default function Home({ services }: Props) {
               </ExternalLink>
             ))}
           </Socials>
-          <p>Bookings, payments and gift cards are handled securely by Zenith&apos;s booking system.</p>
+          <p>Reserve online and pay at the studio. Your confirmation email has a link to view or cancel your booking.</p>
         </Container>
       </Footer>
 

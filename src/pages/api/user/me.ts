@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getUserById, getUserByRenaissanceId } from '@/db/user';
 import { UserRole } from '@/db/schema';
+import { readSession } from '@/lib/session';
 
 type ResponseData = {
   user: {
@@ -45,13 +46,9 @@ export default async function handler(
 
     // If still not available, try to get from session cookie
     if (!user) {
-      const cookies = req.headers.cookie || '';
-      const sessionMatch = cookies.match(/user_session=([^;]+)/);
-      
-      if (sessionMatch && sessionMatch[1]) {
-        const sessionValue = sessionMatch[1];
-        console.log('Attempting to get user from cookie:', sessionValue);
-        user = await getUserById(sessionValue);
+      const session = readSession(req);
+      if (session) {
+        user = await getUserById(session.userId);
         source = user ? 'cookie' : null;
       }
     }

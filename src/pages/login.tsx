@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
+import { safeRedirect } from '@/lib/safeRedirect';
 import Link from 'next/link';
 import styled, { keyframes } from 'styled-components';
 import { QRCodeSVG } from 'qrcode.react';
@@ -457,7 +458,7 @@ export default function LoginPage() {
   };
 
   // Get the redirect URL or default to dashboard
-  const redirectUrl = typeof redirect === 'string' ? redirect : '/';
+  const redirectUrl = safeRedirect(redirect);
 
   useEffect(() => {
     if (!userLoading && user) {

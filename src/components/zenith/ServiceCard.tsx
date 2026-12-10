@@ -57,6 +57,20 @@ const DateBadge = styled.span`
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 `;
 
+const SpotsBadge = styled.span<{ $full: boolean }>`
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: ${({ $full }) => ($full ? 'rgba(20, 14, 22, 0.85)' : 'rgba(232, 98, 42, 0.92)')};
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+`;
+
 const Body = styled.div`
   display: flex;
   flex-direction: column;
@@ -145,6 +159,11 @@ export function ServiceCard({ service, onOpen }: Props) {
       <Media type="button" onClick={() => onOpen(service)} aria-label={`More about ${service.name}`}>
         {service.image && <img src={service.image} alt="" loading="lazy" />}
         {service.dateLabel && <DateBadge>{service.dateLabel}</DateBadge>}
+        {service.spotsLeft !== null && service.spotsLeft <= 5 && (
+          <SpotsBadge $full={service.spotsLeft === 0}>
+            {service.spotsLeft === 0 ? 'Sold out' : `${service.spotsLeft} left`}
+          </SpotsBadge>
+        )}
       </Media>
       <Body>
         <Meta>
@@ -156,7 +175,7 @@ export function ServiceCard({ service, onOpen }: Props) {
         {service.schedule && <Schedule>{service.schedule}</Schedule>}
         {service.summary && <Summary>{service.summary}</Summary>}
         <Actions>
-          <Book href={service.bookingUrl}>Book</Book>
+          <Book href={service.bookingUrl}>{service.requestOnly ? 'Request' : 'Book'}</Book>
           <Details type="button" onClick={() => onOpen(service)}>
             Details
           </Details>

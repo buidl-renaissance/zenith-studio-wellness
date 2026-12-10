@@ -1,4 +1,5 @@
 import React, { useSyncExternalStore } from 'react';
+import Link from 'next/link';
 
 const noopSubscribe = () => () => {};
 
@@ -20,6 +21,13 @@ export const ExternalLink = React.forwardRef<HTMLAnchorElement, Props>(function 
   ref,
 ) {
   const inApp = useInRenaissanceApp();
+  if (href.startsWith('/') || href.startsWith('#')) {
+    return (
+      <Link ref={ref} href={href} {...rest}>
+        {children}
+      </Link>
+    );
+  }
   const isProtocolLink = /^(tel|mailto|sms):/.test(href);
   const newTab = !inApp && !isProtocolLink;
   return (

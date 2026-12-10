@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { setSessionCookie } from '@/lib/session';
 import { randomBytes } from 'crypto';
 
 // In-memory store for auth sessions (in production, use Redis or database)
@@ -106,10 +107,7 @@ export default async function handler(
 
     if (session.authenticated && session.userId) {
       // Session has been authenticated - set the cookie and return user info
-      res.setHeader(
-        'Set-Cookie',
-        `user_session=${session.userId}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`
-      );
+      setSessionCookie(res, session.userId, 'qr');
 
       // Clean up the session now that it's been used
       sessions.delete(token);
