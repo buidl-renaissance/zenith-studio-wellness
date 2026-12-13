@@ -1,30 +1,15 @@
+import { useEffect, useState } from 'react';
 import styled from 'styled-components';
 
-/**
- * Russell Industrial Center members with published sites.
- * Zenith is the only `russell-industrial-center` row in the renaissance-registry seed.
- * Detroit Media Vault and Easy Day Boxing Gym are the other published Russell sites.
- * Each tile uses that business's square logo in public/block-members.
- */
-export const RUSSELL_MEMBERS = [
-  {
-    id: 'zenith-studio-wellness',
-    name: 'Zenith Studio Wellness',
-    href: 'https://zenith-studio-wellness.vercel.app/',
-  },
-  {
-    id: 'detroit-media-vault',
-    name: 'Detroit Media Vault',
-    href: 'https://detroit-media-vault.vercel.app/',
-  },
-  {
-    id: 'easy-day-boxing-gym',
-    name: 'Easy Day Boxing Gym',
-    href: 'https://easy-day-boxing-gym.vercel.app/',
-  },
-] as const;
+const REGISTRY_BLOCK_URL =
+  'https://registry.builddetroit.xyz/api/registry/blocks/russell-industrial-center';
 
-export type RussellMemberId = (typeof RUSSELL_MEMBERS)[number]['id'];
+interface BlockMember {
+  slug: string;
+  name: string;
+  websiteUrl: string;
+  logoUrl: string;
+}
 
 const Block = styled.section`
   margin-top: 36px;
@@ -106,8 +91,25 @@ const Name = styled.span`
   color: ${({ theme }) => theme.text};
 `;
 
-export function BlockMembers({ current }: { current: RussellMemberId }) {
-  const members = RUSSELL_MEMBERS.filter((member) => member.id !== current);
+export function BlockMembers({ current }: { current: string }) {
+  const [members, setMembers] = useState<BlockMember[]>([]);
+
+  useEffect(() => {
+    let cancel = false;
+    fetch(REGISTRY_BLOCK_URL)
+      .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+      .then((data: { block?: { members?: BlockMember[] } }) => {
+        if (cancel) return;
+        const list = data.block?.members ?? [];
+        setMembers(list.filter((member) => member.slug !== current && member.logoUrl));
+      })
+      .catch(() => {
+        if (!cancel) setMembers([]);
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [current]);
 
   return (
     <Block>
@@ -115,9 +117,9 @@ export function BlockMembers({ current }: { current: RussellMemberId }) {
       <Kicker>Block Members</Kicker>
       <Row aria-label="Block Members">
         {members.map((member) => (
-          <Tile key={member.id} href={member.href}>
+          <Tile key={member.slug} href={member.websiteUrl}>
             <Icon aria-hidden="true">
-              <img src={`/block-members/${member.id}.jpg`} alt="" />
+              <img src={member.logoUrl} alt="" width={66} height={66} />
             </Icon>
             <Name>{member.name}</Name>
           </Tile>
