@@ -23,6 +23,7 @@ import { ServiceCard } from '@/components/zenith/ServiceCard';
 import { ServiceSheet } from '@/components/zenith/ServiceSheet';
 import { ExternalLink } from '@/components/zenith/ExternalLink';
 import { InquirySection, type InquiryPreset } from '@/components/zenith/InquirySection';
+import { BlockMembers } from '@/components/zenith/BlockMembers';
 import {
   Container,
   DisplayTitle,
@@ -1165,6 +1166,7 @@ export default function Home({ services, events }: Props) {
             ))}
           </Socials>
           <p>Reserve online and pay at the studio. Your confirmation email has a link to view or cancel your booking.</p>
+          <BlockMembers current="zenith-studio-wellness" />
         </Container>
       </Footer>
 
