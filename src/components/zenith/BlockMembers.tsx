@@ -99,6 +99,10 @@ const Tile = styled.a`
   flex-direction: column;
   align-items: center;
   width: 72px;
+
+  @media (min-width: 768px) {
+    width: 152px;
+  }
   text-decoration: none;
   color: ${({ theme }) => theme.text};
 
@@ -123,11 +127,26 @@ const Icon = styled.span`
     height: 52px;
     object-fit: cover;
   }
+
+  @media (min-width: 768px) {
+    width: 132px;
+    height: 132px;
+    border-radius: 28px;
+
+    img {
+      width: 132px;
+      height: 132px;
+    }
+  }
 `;
 
 const Name = styled.span`
   margin-top: 4px;
   max-width: 72px;
+
+  @media (min-width: 768px) {
+    max-width: 152px;
+  }
   overflow: hidden;
   font-size: 10px;
   font-weight: 600;
@@ -160,8 +179,17 @@ export function BlockMembers({ current }: { current: string }) {
   useEffect(() => {
     if (!signedIn || members.length === 0) return;
     const previous = document.body.style.paddingBottom;
-    document.body.style.paddingBottom = 'calc(92px + env(safe-area-inset-bottom, 0px))';
+    const applyPad = () => {
+      const wide = window.matchMedia("(min-width: 768px)").matches;
+      document.body.style.paddingBottom = wide
+        ? "calc(180px + env(safe-area-inset-bottom, 0px))"
+        : "calc(92px + env(safe-area-inset-bottom, 0px))";
+    };
+    applyPad();
+    const wideQuery = window.matchMedia("(min-width: 768px)");
+    wideQuery.addEventListener("change", applyPad);
     return () => {
+      wideQuery.removeEventListener("change", applyPad);
       document.body.style.paddingBottom = previous;
     };
   }, [signedIn, members.length]);
